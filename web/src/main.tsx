@@ -25,25 +25,13 @@ function App() {
   useEffect(() => {
     void refresh();
   }, []);
-  async function save(id: number, data?: object) {
-    setBusy(true);
-    setError("");
-    try {
-      await request(endpoint + "/" + id + "/claim", "PATCH", data);
-      await refresh();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <main>
       <header>
         <small>Ledger</small>
         <h1>Travel expenses</h1>
-        <p>Review trip costs and flag expenses for reimbursement.</p>
+        <p>Review a sample trip and its expenses.</p>
       </header>
       <strong>
         Trip total · {domain.usd(items.reduce((sum, x) => sum + x.cents, 0))}
@@ -58,9 +46,7 @@ function App() {
             <p>{item.category}</p>
           </div>
           <strong>{domain.usd(item.cents)}</strong>
-          <button disabled={busy || item.claimed} onClick={() => save(item.id)}>
-            {item.claimed ? "Claimed" : "Claim"}
-          </button>
+          <span>{item.claimed ? "Claimed" : "Unclaimed"}</span>
         </article>
       ))}
       <ApiConsole endpoint={endpoint} />
