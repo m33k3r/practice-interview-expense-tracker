@@ -1,0 +1,5 @@
+id,merchant,category,cents,claimed
+1,North Rail,Transit,2840,false
+2,Elm Inn,Lodging,14800,true
+3,Taco Club,Meals,1595,false
+4,Airport Express,Transit,850,true
