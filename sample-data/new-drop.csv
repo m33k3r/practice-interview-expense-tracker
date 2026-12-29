@@ -1,0 +1,4 @@
+id,merchant,category,cents,claimed
+1,North Rail,Transit,2900,false
+2,Elm Inn,Lodging,14900,true
+5,Bean House,Meals,1595,false

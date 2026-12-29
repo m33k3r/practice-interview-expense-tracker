@@ -1,12 +1,16 @@
 import { ApiConsole } from "./ApiConsole";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { request } from "./api";
+import sample from "./sample.json";
+import { loadRows, submit } from "./api";
 import * as domain from "./domain";
 import "./style.css";
 
 const endpoint = "/api/expenses";
+const live =
+  new URLSearchParams(window.location.search).get("source") === "rails";
 function App() {
+  const [preview, setPreview] = useState("");
   const [items, setItems] = useState<domain.Expense[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -15,7 +19,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      setItems(await request(endpoint));
+      setItems(await loadRows(live, endpoint, sample));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -29,8 +33,10 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      await request(endpoint + "/" + id + "/claim", "PATCH", data);
-      await refresh();
+      setPreview(
+        await submit(live, endpoint + "/" + id + "/claim", "PATCH", data),
+      );
+      if (live) await refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -44,6 +50,16 @@ function App() {
         <small>Ledger</small>
         <h1>Travel expenses</h1>
         <p>Review trip costs and flag expenses for reimbursement.</p>
+        <section className="source">
+          <strong>{live ? "Rails API" : "Sample data"}</strong>
+          <a href={live ? "?source=sample" : "?source=rails"}>
+            {live ? "View sample data" : "Use Rails API"}
+          </a>
+        </section>
+        {!live && <p>Actions preview requests without saving changes.</p>}
+        <p role="status" className="preview">
+          {preview}
+        </p>
       </header>
       <strong>
         Trip total · {domain.usd(items.reduce((sum, x) => sum + x.cents, 0))}
@@ -63,7 +79,7 @@ function App() {
           </button>
         </article>
       ))}
-      <ApiConsole endpoint={endpoint} />
+      {live && <ApiConsole endpoint={endpoint} />}
     </main>
   );
 }
